@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Gestion des Personnes</title>
+    <style>
+        .error { color: red; font-weight: bold; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { padding: 5px; width: 200px; }
+        .error-list { border: 1px solid red; padding: 10px; margin: 10px 0; background-color: #ffeeee; }
+        .persons-section { 
+            margin-top: 30px; 
+            padding: 20px; 
+            background-color: #f0f8ff; 
+            border: 1px solid #ccc; 
+            border-radius: 5px;
+        }
+        .person-item {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: white;
+            border-left: 4px solid #007bff;
+            border-radius: 3px;
+        }
+        .user-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barre d'information utilisateur -->
+<div class="user-info">
+    <div>
+        <strong>👤 Connecté en tant que :</strong> 
+        <span sec:authentication="name">Utilisateur</span>
+        <span sec:authorize="hasRole('ADMIN')" style="background-color: #007bff; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 10px;">
+            👑 ADMIN
+        </span>
+    </div>
+    <form th:action="@{/logout}" method="post" style="margin: 0;">
+        <button type="submit" class="logout-btn">🚪 Se déconnecter</button>
+    </form>
+</div>
+
+<h1>Ma liste d'objets</h1>
+
+<!-- Affichage des erreurs -->
+<div th:if="${not #lists.isEmpty(errors)}" class="error-list">
+    <strong>Erreurs :</strong>
+    <ul>
+        <li th:each="error : ${errors}" th:text="${error}" class="error"></li>
+    </ul>
+</div>
+
+<!-- Affichage du message de succès -->
+<p th:if="${message}" th:text="${message}" style="color: green;"></p>
+
+<ul>
+    <li th:each="item : ${items}" th:text="${item}"></li>
+</ul>
+
+<hr>
+
+<!-- Formulaire -->
+<form action="/submit" method="post">
+    
+    <!-- Champ Nom -->
+    <div class="form-group">
+        <label for="name">Votre nom :</label>
+        <input type="text" id="name" name="name" th:value="${name}" required>
+    </div>
+    
+    <!-- Champ Âge -->
+    <div class="form-group">
+        <label for="age">Votre âge :</label>
+        <input type="number" id="age" name="age" th:value="${age}" min="1" required>
+    </div>
+    
+    <button type="submit">Envoyer</button>
+</form>
+
+<!-- NOUVELLE SECTION : Affichage des personnes sauvegardées -->
+<div class="persons-section">
+    <h2>📊 Personnes sauvegardées dans la base de données</h2>
+    
+    <p><strong>Total : <span th:text="${totalPersons != null ? totalPersons : 0}">0</span> personne(s)</strong></p>
+    
+    <!-- Si il y a des personnes -->
+    <div th:if="${savedPersons != null and not #lists.isEmpty(savedPersons)}">
+        <div th:each="person : ${savedPersons}" class="person-item">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>ID:</strong> <span th:text="${person.id}">-</span> | 
+                    <strong>Nom:</strong> <span th:text="${person.firstName}">-</span> | 
+                    <strong>Âge:</strong> <span th:text="${person.age}">-</span> ans
+                </div>
+                <div>
+                    <!-- Bouton Modifier -->
+                    <a th:href="@{/edit/{id}(id=${person.id})}" 
+                       style="padding: 5px 10px; background-color: #007bff; color: white; text-decoration: none; border-radius: 3px; margin-right: 5px;">
+                       ✏️ Modifier
+                    </a>
+                    
+                    <!-- Bouton Supprimer -->
+                    <form th:action="@{/delete/{id}(id=${person.id})}" method="post" style="display: inline;">
+                        <button type="submit" 
+                                style="padding: 5px 10px; background-color: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer;"
+                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette personne ?')">
+                            🗑️ Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Si pas de personnes -->
+    <div th:if="${savedPersons == null or #lists.isEmpty(savedPersons)}">
+        <p><em>🔍 Aucune personne sauvegardée pour le moment. Utilisez le formulaire ci-dessus !</em></p>
+    </div>
+</div>
+
+</body>
+</html>
